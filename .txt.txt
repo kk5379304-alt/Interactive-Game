@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch the Falling Ball Game</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #222;
+        color: white;
+        text-align: center;
+    }
+    #gameArea {
+        position: relative;
+        width: 400px;
+        height: 500px;
+        margin: 20px auto;
+        background: #333;
+        border: 2px solid #fff;
+        overflow: hidden;
+    }
+    #player {
+        position: absolute;
+        bottom: 10px;
+        left: 180px;
+        width: 40px;
+        height: 40px;
+        background: limegreen;
+        border-radius: 5px;
+    }
+    .ball {
+        position: absolute;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        background: red;
+        border-radius: 50%;
+    }
+    #score {
+        font-size: 20px;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Catch the Falling Ball 🎯</h1>
+<div id="score">Score: 0</div>
+<div id="gameArea">
+    <div id="player"></div>
+</div>
+
+<script>
+    // ===== VARIABLES =====
+    const gameArea = document.getElementById("gameArea");
+    const player = document.getElementById("player");
+    const scoreDisplay = document.getElementById("score");
+
+    let score = 0;
+    let playerSpeed = 20;
+    let ballSpeed = 3;
+    let balls = [];
+
+    // ===== FUNCTIONS =====
+    function movePlayer(direction) {
+        let left = parseInt(window.getComputedStyle(player).left);
+        if (direction === "left" && left > 0) {
+            player.style.left = left - playerSpeed + "px";
+        } else if (direction === "right" && left < gameArea.clientWidth - player.clientWidth) {
+            player.style.left = left + playerSpeed + "px";
+        }
+    }
+
+    function createBall() {
+        const ball = document.createElement("div");
+        ball.classList.add("ball");
+        ball.style.left = Math.floor(Math.random() * (gameArea.clientWidth - 20)) + "px";
+        gameArea.appendChild(ball);
+        balls.push(ball);
+    }
+
+    function updateBalls() {
+        for (let i = balls.length - 1; i >= 0; i--) {
+            let ball = balls[i];
+            let top = parseInt(window.getComputedStyle(ball).top);
+            ball.style.top = top + ballSpeed + "px";
+
+            // Check collision with player
+            if (checkCollision(ball, player)) {
+                score++;
+                scoreDisplay.textContent = "Score: " + score;
+                ball.remove();
+                balls.splice(i, 1);
+                continue;
+            }
+
+            // Remove ball if it goes out of bounds
+            if (top > gameArea.clientHeight) {
+                ball.remove();
+                balls.splice(i, 1);
+            }
+        }
+    }
+
+    function checkCollision(ball, player) {
+        const ballRect = ball.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+        return !(
+            ballRect.top > playerRect.bottom ||
+            ballRect.bottom < playerRect.top ||
+            ballRect.left > playerRect.right ||
+            ballRect.right < playerRect.left
+        );
+    }
+
+    // ===== EVENTS =====
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") movePlayer("left");
+        if (e.key === "ArrowRight") movePlayer("right");
+    });
+
+    // ===== GAME LOOP =====
+    setInterval(() => {
+        if (Math.random() < 0.05) createBall(); // 5% chance each frame
+        updateBalls();
+    }, 20);
+</script>
+
+</body>
+</html>
